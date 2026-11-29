@@ -1,7 +1,6 @@
 import { SiteHeader } from "@/components/storefront/site-header";
 import { SiteFooter } from "@/components/storefront/site-footer";
-import { AuthModal } from "@/components/auth/auth-modal";
-import { ChatWidget } from "@/components/storefront/chatbot/chat-widget";
+import { DeferredStorefrontOverlays } from "@/components/storefront/deferred-storefront-overlays";
 import { ReferralTracker } from "@/components/storefront/referral-tracker";
 
 export default function StorefrontLayout({
@@ -13,12 +12,11 @@ export default function StorefrontLayout({
     <div className="min-h-screen flex flex-col bg-background text-foreground font-sans selection:bg-primary selection:text-primary-foreground">
       <ReferralTracker />
       <SiteHeader />
-      <main className="flex-1">
+      <main className="flex-1 min-h-screen">
         {children}
       </main>
       <SiteFooter />
-      <AuthModal />
-      <ChatWidget />
+      <DeferredStorefrontOverlays />
     </div>
   );
 }

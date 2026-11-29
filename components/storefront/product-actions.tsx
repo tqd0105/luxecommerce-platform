@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { addToCart, addToGuestCart } from "@/lib/services/cart.service";
 import { checkWishlisted, removeFromWishlistByProduct } from "@/lib/services/wishlist.service";
 import { useRouter } from "next/navigation";
-import { Heart, Tag, Sparkles, ShieldCheck, Truck } from "lucide-react";
+import { Heart, Tag, Sparkles, ShieldCheck, Truck, ShoppingBag, RotateCcw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useAuthModal } from "@/lib/store/use-auth-modal";
@@ -278,12 +278,12 @@ export function ProductActions({ productId, productName, productImage, productSl
                 >
                   {variant.name}
                   {variant.price_modifier > 0 && (
-                    <span className="text-xs ml-1.5 opacity-70">
+                    <span className="text-xs ml-1.5 text-muted-foreground">
                       (+{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(variant.price_modifier)})
                     </span>
                   )}
                   {variant.price_modifier < 0 && (
-                    <span className="text-xs ml-1.5 opacity-70">
+                    <span className="text-xs ml-1.5 text-muted-foreground">
                       ({new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(variant.price_modifier)})
                     </span>
                   )}
@@ -311,7 +311,7 @@ export function ProductActions({ productId, productName, productImage, productSl
             <span>Sản phẩm hiện đang tạm hết hàng</span>
           ) : (
             <>
-              <span className="material-symbols-outlined text-[20px] mr-2">shopping_bag</span>
+              <ShoppingBag className="w-5 h-5 mr-2 shrink-0" />
               <span>{isAdding ? "Đang xử lý..." : "Thêm vào giỏ hàng"}</span>
             </>
           )}
@@ -328,21 +328,29 @@ export function ProductActions({ productId, productName, productImage, productSl
         <button
           onClick={handleToggleWishlist}
           disabled={isTogglingHeart}
+          aria-label={isWishlisted ? "Bỏ khỏi danh sách yêu thích" : "Thêm vào danh sách yêu thích"}
+          aria-pressed={isWishlisted}
           className="flex justify-center items-center h-14 w-14 bg-card/80 backdrop-blur-md border border-border/50 text-muted-foreground rounded-[16px] hover:bg-red-50 dark:hover:bg-red-950/30 hover:text-red-500 hover:border-red-200 transition-all duration-300 shrink-0"
         >
-          <Heart className={cn("w-5 h-5 transition-colors shrink-0", isWishlisted && "fill-red-500 text-red-500")} />
+          <Heart className={cn("w-5 h-5 transition-colors shrink-0", isWishlisted && "fill-red-500 text-red-500")} aria-hidden="true" />
         </button>
       </div>
 
       {/* Badges */}
-      <div className="flex flex-col md:flex-row justify-between  text-sm text-muted-foreground">
-        <div className="flex items-center"><span className="material-symbols-outlined text-[18px] mr-2">local_shipping</span> Giao hàng miễn phí toàn quốc</div>
-        <div className="flex items-center"><span className="material-symbols-outlined text-[18px] mr-2">assignment_return</span> Đổi trả trong vòng 7 ngày</div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm text-muted-foreground">
+        <div className="flex items-center">
+          <Truck className="w-[18px] h-[18px] mr-2 shrink-0" />
+          <span>Giao hàng miễn phí toàn quốc</span>
+        </div>
+        <div className="flex items-center">
+          <RotateCcw className="w-[18px] h-[18px] mr-2 shrink-0" />
+          <span>Đổi trả trong vòng 7 ngày</span>
+        </div>
       </div>
 
       {/* Login Alert Modal */}
       <AlertDialog open={showLoginAlert} onOpenChange={setShowLoginAlert}>
-        <AlertDialogContent className="sm:max-w-[550px] overflow-hidden rounded-[24px] border border-border/50 bg-background/95 backdrop-blur-2xl shadow-2xl p-0 animate__animated animate__zoomIn animate__faster">
+        <AlertDialogContent className="sm:max-w-[550px] overflow-hidden rounded-[24px] border border-border/50 bg-background/95 backdrop-blur-2xl shadow-2xl p-0">
           {/* Decorative Background */}
           <div className="absolute -top-24 -right-24 w-48 h-48 bg-primary/20 rounded-full blur-3xl pointer-events-none" />
           
