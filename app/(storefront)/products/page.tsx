@@ -101,9 +101,11 @@ export default async function ProductsPage({
 
         <div className="flex flex-col gap-2">
           {searchQuery ? (
-            <h1 className="text-3xl font-bold text-foreground">Kết quả tìm kiếm: &quot;{searchQuery}&quot;</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-[1.2] text-foreground">
+              Kết quả tìm kiếm: &quot;{searchQuery}&quot;
+            </h1>
           ) : (
-            <h1 className="text-3xl font-bold text-foreground lg:sr-only">Tất cả sản phẩm</h1>
+            <h1 className="sr-only">Tất cả sản phẩm</h1>
           )}
           <p className="text-muted-foreground text-sm">
             Hiển thị {products?.length || 0} trên tổng số {total} sản phẩm

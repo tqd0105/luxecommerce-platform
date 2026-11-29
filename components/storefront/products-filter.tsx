@@ -235,8 +235,8 @@ export function ProductsFilter({ categories, brands }: ProductsFilterProps) {
   return (
     <>
       {/* Mobile Filter Toggle */}
-      <div className="lg:hidden w-full flex justify-between items-center mb-6">
-        <p className="text-3xl font-extrabold text-foreground tracking-tight">Sản phẩm</p>
+      <div className="lg:hidden w-full flex justify-between items-center mb-2">
+        <span className="text-3xl font-extrabold tracking-tight leading-[1.2] text-foreground">Sản phẩm</span>
         <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
           <SheetTrigger asChild>
             <Button variant="outline" className="flex items-center gap-2 h-10 px-4 rounded-full shadow-sm">

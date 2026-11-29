@@ -20,7 +20,7 @@ export async function FlashSale() {
           <div>
             <div className="flex items-center gap-3 mb-2">
               <Zap className="text-red-600 fill-red-600 w-10 h-10 drop-shadow-sm" />
-              <h2 className="text-4xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-red-600 to-amber-500">Flash Sale</h2>
+              <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight leading-[1.2] bg-clip-text text-transparent bg-gradient-to-r from-red-600 to-amber-500">Flash Sale</h2>
             </div>
             <p className="text-muted-foreground font-medium">Ưu đãi đặc biệt kết thúc vào cuối ngày:</p>
           </div>

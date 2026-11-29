@@ -89,7 +89,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         <div className="p-4 pt-2 flex flex-col flex-grow">
           <Link href={`/product/${product.id}`} className="flex justify-between items-start mb-2">
             <div className="flex flex-col gap-1">
-              <h3 className="font-bold text-[17px] leading-snug text-foreground line-clamp-2 group-hover:text-primary transition-colors duration-200 cursor-pointer pr-2">
+              <h3 className="font-bold text-base sm:text-[17px] leading-snug tracking-tight text-foreground line-clamp-2 group-hover:text-primary transition-colors duration-200 cursor-pointer pr-2">
                 {product.name}
               </h3>
               {product.brand && (

@@ -19,7 +19,7 @@ export async function NewArrivals() {
           <div className="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-border/80 via-border/20 to-transparent" />
           
           <div className="mb-4 sm:mb-0">
-            <h2 className="text-3xl md:text-4xl font-black tracking-tight text-foreground">Sản phẩm Mới nhất</h2>
+            <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight leading-[1.2] text-foreground">Sản phẩm Mới nhất</h2>
             <p className="text-muted-foreground mt-2 font-medium text-sm md:text-base">Cập nhật ngay những xu hướng và sản phẩm mới nhất</p>
           </div>
           <Link 
