@@ -41,7 +41,7 @@ export async function CategoriesSection() {
             <span className="text-xs font-bold uppercase tracking-widest text-primary mb-2 flex items-center gap-1.5">
               <Sparkles className="size-3.5 fill-primary text-primary" /> Bộ sưu tập theo chủ đề
             </span>
-            <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
+            <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight leading-[1.2] text-foreground">
               Khám Phá Theo Danh Mục
             </h2>
           </div>

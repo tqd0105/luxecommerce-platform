@@ -70,7 +70,7 @@ export default async function ProductDetailsPage({
                 </span>
               </div>
               
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-foreground tracking-tight leading-[1.1]">{product.name}</h1>
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight leading-[1.15]">{product.name}</h1>
             </div>
 
             {product.description && (
@@ -110,7 +110,7 @@ export default async function ProductDetailsPage({
       {relatedProducts && relatedProducts.length > 0 && (
         <section className="mt-20">
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl sm:text-3xl font-black text-foreground">Sản phẩm liên quan</h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-[1.2] text-foreground">Sản phẩm liên quan</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {relatedProducts.map((p) => (

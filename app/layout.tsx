@@ -8,8 +8,8 @@ import Providers from "@/components/providers";
 
 const prompt = Prompt({
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-  display: "optional",
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
   variable: "--font-prompt",
 });
 
