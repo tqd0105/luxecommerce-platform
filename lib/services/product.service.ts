@@ -10,11 +10,16 @@ export async function getProduct(
     minPrice?: number;
     maxPrice?: number;
     sort?: string;
+    slim?: boolean;
   }
 ) {
+  const selectQuery = options?.slim
+    ? "id, name, image_url, price, discount_percent, stock_quantity, brand, categories(name)"
+    : "*, categories(name)";
+
   let query = supabase
     .from("products")
-    .select("*, categories(name)", { count: "exact" });
+    .select(selectQuery as "*, categories(name)", { count: "exact" });
 
   if (search) {
     query = query.ilike("name", `%${search}%`);

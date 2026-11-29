@@ -22,5 +22,7 @@
     "editor.defaultFormatter": "vscode.typescript-language-features"
   },
   "deno.enable": true,
-  "nifty.sql.dialect": "postgresql"
+  "nifty.sql.dialect": "postgresql",
+  "search.useGlobalIgnoreFiles": true,
+  "search.useParentIgnoreFiles": true
 }

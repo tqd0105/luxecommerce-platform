@@ -525,11 +525,13 @@ export function SiteHeader() {
 
   const scrollToTop = () => {
     if (typeof window !== "undefined") {
-      window.scrollTo(0, 0);
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
+      if (window.scrollY > 0 || document.documentElement.scrollTop > 0 || document.body.scrollTop > 0) {
+        window.scrollTo(0, 0);
+      }
     }
   };
+
+  const prevPathnameRef = useRef(pathname);
 
   const handleMobileNav = (href: string, e?: React.MouseEvent) => {
     if (e) {
@@ -558,7 +560,12 @@ export function SiteHeader() {
       setShowSuggestions(false);
       setIsMobileMenuOpen(false);
     }, 0);
-    if (typeof window !== "undefined" && !window.location.hash) {
+
+    // Chỉ ép cuộn lên đầu khi chuyển route trên client (tránh ghi scrollTop / forced layout lúc mới tải trang)
+    const isRouteChange = prevPathnameRef.current !== pathname;
+    prevPathnameRef.current = pathname;
+
+    if (isRouteChange && typeof window !== "undefined" && !window.location.hash) {
       scrollToTop();
       const scrollTimer = setTimeout(() => {
         scrollToTop();
@@ -619,7 +626,7 @@ export function SiteHeader() {
     };
   }, [user]);
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60 transition-all duration-300 shadow-lg ">
+    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60 transition-colors duration-300 shadow-lg ">
       <div className="grid grid-cols-[1fr_auto] md:flex md:flex-nowrap justify-between items-center w-full px-4 md:px-8 max-w-[1440px] mx-auto py-3 md:py-0 md:h-[80px] z-50 gap-y-3 md:gap-y-0">
         {/* Brand */}
         <div className="flex items-center gap-1.5 md:gap-4 order-1 min-w-0 pr-2">
@@ -627,8 +634,8 @@ export function SiteHeader() {
           <div className="flex lg:hidden items-center shrink-0 ">
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="mr-1 md:mr-2 h-9 w-9">
-                  <Image src="/icons/menu2.png" alt="Logo" width={25} height={25} />
+                <Button variant="ghost" size="icon" aria-label="Mở menu điều hướng" className="mr-1 md:mr-2 h-9 w-9">
+                  <Image src="/icons/menu2.png" alt="" width={25} height={25} />
                 </Button>
               </SheetTrigger>
               <SheetContent
@@ -912,6 +919,7 @@ export function SiteHeader() {
               onFocus={() => setShowSuggestions(true)}
               className="w-full bg-muted/50 hover:bg-muted/80 focus:bg-background py-2.5 pl-11 pr-4 rounded-full border border-transparent focus:border-primary/30 focus:ring-4 focus:ring-primary/10 text-sm font-medium transition-all outline-none shadow-sm placeholder:text-muted-foreground/70"
               placeholder="Tìm kiếm sản phẩm cao cấp..."
+              aria-label="Tìm kiếm sản phẩm cao cấp"
               type="text"
               required
               autoComplete="off"
@@ -1018,14 +1026,14 @@ export function SiteHeader() {
             {/* Yêu thích (Icon) */}
             <div className="hidden md:block">
               {user ? (
-                <Link href="/account/wishlist" className="relative inline-block">
-                  <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 transition-all duration-300 rounded-full h-9 w-9">
-                    <Image src="/icons/love3.png" alt="Wishlist" width={20} height={20} />
-                  </Button>
-                </Link>
+                <Button variant="ghost" size="icon" asChild className="text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 transition-all duration-300 rounded-full h-9 w-9">
+                  <Link href="/account/wishlist" aria-label="Sản phẩm yêu thích">
+                    <Image src="/icons/love3.png" alt="" width={20} height={20} />
+                  </Link>
+                </Button>
               ) : (
-                <Button variant="ghost" size="icon" onClick={() => openModal('login')} className="text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 transition-all duration-300 rounded-full h-9 w-9">
-                  <Image src="/icons/love3.png" alt="Wishlist" width={20} height={20} />
+                <Button variant="ghost" size="icon" onClick={() => openModal('login')} aria-label="Đăng nhập để xem sản phẩm yêu thích" className="text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 transition-all duration-300 rounded-full h-9 w-9">
+                  <Image src="/icons/love3.png" alt="" width={20} height={20} />
                 </Button>
               )}
             </div>
@@ -1035,26 +1043,27 @@ export function SiteHeader() {
 
             {/* 2. Icon Giỏ hàng — ẩn với Admin và Staff */}
             {role !== "admin" && role !== "staff" && (
-              <Link
-                href="/cart"
-                className="relative inline-block"
+              <Button
+                variant="ghost"
+                size="icon"
+                asChild
+                className={cn(
+                  "text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full h-9 w-9 relative transition-all duration-300",
+                  isBumping ? "scale-125 text-primary" : "scale-100"
+                )}
               >
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className={cn(
-                    "text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full h-9 w-9 relative transition-all duration-300",
-                    isBumping ? "scale-125 text-primary" : "scale-100"
-                  )}
+                <Link
+                  href="/cart"
+                  aria-label={cartCount > 0 ? `Giỏ hàng (${cartCount} sản phẩm)` : "Giỏ hàng"}
                 >
-                  <ShoppingCart className="w-5 h-5" />
+                  <ShoppingCart className="w-5 h-5" aria-hidden="true" />
                   {cartCount > 0 && (
-                    <span className="absolute -top-1 -right-1 w-[18px] h-[18px] bg-red-600 text-primary-foreground dark:text-white text-[10px] font-bold flex items-center justify-center rounded-full shadow-sm ring-2 ring-background">
+                    <span aria-hidden="true" className="absolute -top-1 -right-1 w-[18px] h-[18px] bg-red-600 text-white text-[10px] font-bold flex items-center justify-center rounded-full shadow-sm ring-2 ring-background">
                       {cartCount}
                     </span>
                   )}
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             )}
           </div>
 

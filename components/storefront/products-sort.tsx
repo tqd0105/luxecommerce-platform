@@ -84,45 +84,49 @@ export function ProductsSort({ categories }: ProductsSortProps) {
   return (
     <div className="flex flex-col sm:flex-row justify-between sm:items-center bg-card border rounded-2xl p-4 shadow-sm gap-4">
       {/* Active Filters */}
-      <div className="flex flex-wrap gap-2 items-center">
-        {hasFilters && <span className="text-sm text-muted-foreground mr-1 hidden sm:inline-block">Đang lọc:</span>}
-        
-        {currentCategories.map((catId) => {
-          const catName = categories.find((c) => c.id === catId)?.name || catId;
-          return (
+      {hasFilters && (
+        <div className="flex flex-wrap gap-2 items-center">
+          <span className="text-sm text-muted-foreground mr-1 hidden sm:inline-block">Đang lọc:</span>
+
+          {currentCategories.map((catId) => {
+            const catName = categories.find((c) => c.id === catId)?.name || catId;
+            return (
+              <Badge
+                key={`cat-${catId}`}
+                variant="secondary"
+                className="pl-3 pr-1.5 py-1 text-[13px] font-medium flex items-center gap-1.5 bg-primary/10 text-primary hover:bg-primary/20 transition-colors border-0"
+              >
+                {catName}
+                <button
+                  type="button"
+                  aria-label={`Bỏ lọc danh mục ${catName}`}
+                  onClick={() => removeCategory(catId)}
+                  className="hover:bg-primary/20 p-0.5 rounded-full transition-colors focus:outline-none"
+                >
+                  <IconX className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </Badge>
+            );
+          })}
+
+          {currentBrands.map((brand) => (
             <Badge
-              key={`cat-${catId}`}
+              key={`brand-${brand}`}
               variant="secondary"
               className="pl-3 pr-1.5 py-1 text-[13px] font-medium flex items-center gap-1.5 bg-primary/10 text-primary hover:bg-primary/20 transition-colors border-0"
             >
-              {catName}
+              {brand}
               <button
-                onClick={() => removeCategory(catId)}
+                type="button"
+                aria-label={`Bỏ lọc thương hiệu ${brand}`}
+                onClick={() => removeBrand(brand)}
                 className="hover:bg-primary/20 p-0.5 rounded-full transition-colors focus:outline-none"
               >
-                <IconX className="h-3.5 w-3.5" />
+                <IconX className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </Badge>
-          );
-        })}
+          ))}
 
-        {currentBrands.map((brand) => (
-          <Badge
-            key={`brand-${brand}`}
-            variant="secondary"
-            className="pl-3 pr-1.5 py-1 text-[13px] font-medium flex items-center gap-1.5 bg-primary/10 text-primary hover:bg-primary/20 transition-colors border-0"
-          >
-            {brand}
-            <button
-              onClick={() => removeBrand(brand)}
-              className="hover:bg-primary/20 p-0.5 rounded-full transition-colors focus:outline-none"
-            >
-              <IconX className="h-3.5 w-3.5" />
-            </button>
-          </Badge>
-        ))}
-
-        {hasFilters && (
           <Button
             variant="ghost"
             size="sm"
@@ -131,8 +135,8 @@ export function ProductsSort({ categories }: ProductsSortProps) {
           >
             Xóa tất cả
           </Button>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Sorting Dropdown */}
       <div className="flex items-center gap-3 ml-auto w-full sm:w-auto">
@@ -140,7 +144,7 @@ export function ProductsSort({ categories }: ProductsSortProps) {
           Sắp xếp theo:
         </label>
         <Select value={currentSort} onValueChange={handleSortChange}>
-          <SelectTrigger className="w-full sm:w-[180px] h-9 rounded-full bg-background border-border/50 shadow-sm focus:ring-primary/20">
+          <SelectTrigger id="sort" aria-label="Sắp xếp sản phẩm" className="w-full sm:w-[180px] h-9 rounded-full bg-background border-border/50 shadow-sm focus:ring-primary/20">
             <SelectValue placeholder="Mặc định" />
           </SelectTrigger>
           <SelectContent className="rounded-xl border-border/50 shadow-lg">

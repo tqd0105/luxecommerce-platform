@@ -158,6 +158,8 @@ export function ProductsFilter({ categories, brands }: ProductsFilterProps) {
                 return (
                   <button
                     key={brand}
+                    type="button"
+                    aria-pressed={isSelected}
                     onClick={() => toggleBrand(brand)}
                     className={cn(
                       "px-3 py-1.5 text-xs font-semibold rounded-full transition-all duration-200 border",
@@ -199,6 +201,7 @@ export function ProductsFilter({ categories, brands }: ProductsFilterProps) {
                 <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground font-medium">Từ</span>
                 <input
                   type="text"
+                  aria-label="Giá tối thiểu"
                   value={formatCurrency(minPriceInput)}
                   onChange={(e) => setMinPriceInput(parseCurrency(e.target.value))}
                   onKeyDown={(e) => e.key === 'Enter' && applyPriceInputs()}
@@ -211,6 +214,7 @@ export function ProductsFilter({ categories, brands }: ProductsFilterProps) {
                 <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground font-medium">Đến</span>
                 <input
                   type="text"
+                  aria-label="Giá tối đa"
                   value={formatCurrency(maxPriceInput)}
                   onChange={(e) => setMaxPriceInput(parseCurrency(e.target.value))}
                   onKeyDown={(e) => e.key === 'Enter' && applyPriceInputs()}
@@ -232,11 +236,11 @@ export function ProductsFilter({ categories, brands }: ProductsFilterProps) {
     <>
       {/* Mobile Filter Toggle */}
       <div className="lg:hidden w-full flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-extrabold text-foreground tracking-tight">Sản phẩm</h1>
+        <p className="text-3xl font-extrabold text-foreground tracking-tight">Sản phẩm</p>
         <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
           <SheetTrigger asChild>
             <Button variant="outline" className="flex items-center gap-2 h-10 px-4 rounded-full shadow-sm">
-              <IconFilter className="h-4 w-4" />
+              <IconFilter className="h-4 w-4" aria-hidden="true" />
               Bộ lọc
             </Button>
           </SheetTrigger>
@@ -248,7 +252,7 @@ export function ProductsFilter({ categories, brands }: ProductsFilterProps) {
               </SheetDescription>
             </SheetHeader>
             <ScrollArea className="flex-1 px-6 py-2 min-h-0">
-              {filterContent}
+              {isMobileOpen ? filterContent : null}
             </ScrollArea>
             <div className="p-4 border-t bg-background ">
               <Button className=" w-full h-11 rounded-full text-base font-medium shadow-sm" onClick={() => setIsMobileOpen(false)}>
@@ -262,7 +266,7 @@ export function ProductsFilter({ categories, brands }: ProductsFilterProps) {
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block lg:col-span-3 space-y-6 h-fit sticky top-[100px]">
         <div className="mb-2 text-center">
-          <h1 className="text-4xl font-extrabold text-foreground mb-2 tracking-tight">Sản phẩm</h1>
+          <p className="text-4xl font-extrabold text-foreground mb-2 tracking-tight">Sản phẩm</p>
           <p className="text-muted-foreground text-sm">Khám phá bộ sưu tập đẳng cấp</p>
         </div>
         <div className="bg-card border rounded-2xl p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)]">
