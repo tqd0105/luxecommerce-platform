@@ -5,7 +5,7 @@ import { IconBrandInstagram } from "@tabler/icons-react";
 
 export function SiteFooter() {
   return (
-    <footer className="relative mt-20 overflow-hidden bg-card/80 backdrop-blur-xl border-t border-border/50 shadow-[0_-10px_40px_rgba(0,0,0,0.02)] dark:shadow-[0_-10px_40px_rgba(0,0,0,0.1)]">
+    <footer className="relative mt-20 overflow-hidden bg-card/95 border-t border-border/50 shadow-[0_-10px_40px_rgba(0,0,0,0.02)] dark:shadow-[0_-10px_40px_rgba(0,0,0,0.1)]">
       <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent pointer-events-none" />
       <div className="grid grid-cols-1 md:grid-cols-4 gap-8 px-4 md:px-10 py-16 max-w-7xl mx-auto w-full relative z-10">
         <div className="col-span-1">
@@ -21,35 +21,36 @@ export function SiteFooter() {
           </Link>
           <p className="text-sm text-muted-foreground mb-6 leading-relaxed">Trải nghiệm mua sắm đẳng cấp với những sản phẩm được tuyển chọn kỹ lưỡng, mang đến sự sang trọng và khác biệt.</p>
           <div className="flex gap-3">
-            <div className="w-10 h-10 rounded-[12px] bg-background/50 border border-border/50 flex items-center justify-center text-muted-foreground hover:bg-primary hover:border-primary/50 hover:text-primary-foreground hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-1 transition-all duration-300 cursor-pointer"><FacebookIcon className="w-5 h-5" /></div>
-            <div className="w-10 h-10 rounded-[12px] bg-background/50 border border-border/50 flex items-center justify-center text-muted-foreground hover:bg-primary hover:border-primary/50 hover:text-primary-foreground hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-1 transition-all duration-300 cursor-pointer"><IconBrandInstagram className="w-5 h-5" /></div>
+            <button type="button" aria-label="Facebook LuxeCommerce" className="w-10 h-10 rounded-[12px] bg-background/50 border border-border/50 flex items-center justify-center text-muted-foreground hover:bg-primary hover:border-primary/50 hover:text-primary-foreground hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-1 transition-all duration-300 cursor-pointer"><FacebookIcon className="w-5 h-5" aria-hidden="true" /></button>
+            <button type="button" aria-label="Instagram LuxeCommerce" className="w-10 h-10 rounded-[12px] bg-background/50 border border-border/50 flex items-center justify-center text-muted-foreground hover:bg-primary hover:border-primary/50 hover:text-primary-foreground hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-1 transition-all duration-300 cursor-pointer"><IconBrandInstagram className="w-5 h-5" aria-hidden="true" /></button>
           </div>
         </div>
 
         <div className="col-span-1">
-          <h4 className="text-sm font-semibold mb-6 uppercase tracking-wider">Thông tin</h4>
+          <h3 className="text-sm font-semibold mb-6 uppercase tracking-wider">Thông tin</h3>
           <ul className="space-y-4">
-            <li><Link className="text-sm text-muted-foreground hover:text-primary transition-colors" href="#">Về chúng tôi</Link></li>
-            <li><Link className="text-sm text-muted-foreground hover:text-primary transition-colors" href="#">Cửa hàng</Link></li>
+            <li><Link className="text-sm text-muted-foreground hover:text-primary transition-colors" href="/products">Về chúng tôi</Link></li>
+            <li><Link className="text-sm text-muted-foreground hover:text-primary transition-colors" href="/products">Cửa hàng</Link></li>
           </ul>
         </div>
 
         <div className="col-span-1">
-          <h4 className="text-sm font-semibold mb-6 uppercase tracking-wider">Hỗ trợ</h4>
+          <h3 className="text-sm font-semibold mb-6 uppercase tracking-wider">Hỗ trợ</h3>
           <ul className="space-y-4">
-            <li><Link className="text-sm text-muted-foreground hover:text-primary transition-colors" href="#">Chính sách đổi trả</Link></li>
-            <li><Link className="text-sm text-muted-foreground hover:text-primary transition-colors" href="#">Chính sách bảo mật</Link></li>
-            <li><Link className="text-sm text-muted-foreground hover:text-primary transition-colors" href="#">Điều khoản dịch vụ</Link></li>
+            <li><Link className="text-sm text-muted-foreground hover:text-primary transition-colors" href="/order-tracking">Tra cứu đơn hàng</Link></li>
+            <li><Link className="text-sm text-muted-foreground hover:text-primary transition-colors" href="/account/coins">Ví Xu & Đặc quyền</Link></li>
+            <li><Link className="text-sm text-muted-foreground hover:text-primary transition-colors" href="/cart">Giỏ hàng của bạn</Link></li>
           </ul>
         </div>
 
         <div className="col-span-1">
-          <h4 className="text-sm font-bold mb-6 uppercase tracking-widest text-foreground">Bản tin</h4>
+          <h3 className="text-sm font-bold mb-6 uppercase tracking-widest text-foreground">Bản tin</h3>
           <p className="text-sm text-muted-foreground mb-4">Đăng ký để nhận ưu đãi và tin tức mới nhất.</p>
           <form className="flex gap-2">
             <input 
               className="w-full bg-background/50 backdrop-blur-sm py-2.5 px-4 rounded-[12px] border border-border/50 focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm transition-all" 
               placeholder="Email của bạn" 
+              aria-label="Email đăng ký bản tin"
               type="email"
             />
             <Button type="button" className="rounded-[12px] shadow-sm hover:shadow-md transition-all">Gửi</Button>

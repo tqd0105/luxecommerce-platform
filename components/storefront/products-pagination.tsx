@@ -29,13 +29,15 @@ export function ProductsPagination({ currentPage, totalPages }: ProductsPaginati
   };
 
   return (
-    <div className="mt-16 flex justify-center items-center gap-2">
+    <nav aria-label="Phân trang sản phẩm" className="mt-16 flex justify-center items-center gap-2">
       <button
+        type="button"
+        aria-label="Trang trước"
         onClick={() => handlePageChange(currentPage - 1)}
         disabled={currentPage <= 1}
         className="h-10 w-10 flex items-center justify-center rounded-lg border text-muted-foreground hover:bg-secondary hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        <IconChevronLeft className="h-5 w-5" />
+        <IconChevronLeft className="h-5 w-5" aria-hidden="true" />
       </button>
 
       {/* Basic Pagination Logic for demo */}
@@ -52,6 +54,9 @@ export function ProductsPagination({ currentPage, totalPages }: ProductsPaginati
           return (
             <button
               key={page}
+              type="button"
+              aria-label={`Trang ${page}`}
+              aria-current={isActive ? "page" : undefined}
               onClick={() => handlePageChange(page)}
               className={cn(
                 "h-10 w-10 flex items-center justify-center rounded-lg border font-medium transition-colors",
@@ -78,12 +83,14 @@ export function ProductsPagination({ currentPage, totalPages }: ProductsPaginati
       })}
 
       <button
+        type="button"
+        aria-label="Trang sau"
         onClick={() => handlePageChange(currentPage + 1)}
         disabled={currentPage >= totalPages}
         className="h-10 w-10 flex items-center justify-center rounded-lg border text-muted-foreground hover:bg-secondary hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        <IconChevronRight className="h-5 w-5" />
+        <IconChevronRight className="h-5 w-5" aria-hidden="true" />
       </button>
-    </div>
+    </nav>
   );
 }

@@ -37,7 +37,7 @@ export default async function ProductDetailsPage({
   ];
 
   return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       {/* Product Overview */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
         {/* Left: Gallery */}
@@ -73,7 +73,7 @@ export default async function ProductDetailsPage({
                 </span>
               </div>
               
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-foreground tracking-tight leading-[1.1]">{product.name}</h1>
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight leading-[1.15]">{product.name}</h1>
             </div>
 
             {product.description && (
@@ -113,7 +113,7 @@ export default async function ProductDetailsPage({
       {relatedProducts && relatedProducts.length > 0 && (
         <section className="mt-20">
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl sm:text-3xl font-black text-foreground">Sản phẩm liên quan</h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-[1.2] text-foreground">Sản phẩm liên quan</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {relatedProducts.map((p) => (
@@ -122,6 +122,6 @@ export default async function ProductDetailsPage({
           </div>
         </section>
       )}
-    </main>
+    </div>
   );
 }

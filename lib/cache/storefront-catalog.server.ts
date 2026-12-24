@@ -72,6 +72,8 @@ export interface StorefrontProductQuery {
   minPrice?: number;
   maxPrice?: number;
   sort?: string;
+  /** Chỉ lấy các cột cần cho ProductCard — giảm payload (từ remote merge) */
+  slim?: boolean;
 }
 
 export async function getCachedProducts(query: StorefrontProductQuery = {}) {
@@ -84,6 +86,7 @@ export async function getCachedProducts(query: StorefrontProductQuery = {}) {
     min: query.minPrice ?? null,
     max: query.maxPrice ?? null,
     sort: query.sort ?? null,
+    slim: query.slim ?? false,
   })}`;
   return withCache(
     key,
@@ -94,6 +97,7 @@ export async function getCachedProducts(query: StorefrontProductQuery = {}) {
         minPrice: query.minPrice,
         maxPrice: query.maxPrice,
         sort: query.sort,
+        slim: query.slim,
       }),
     { tags: ["products"], ttlSeconds: STOREFRONT_TTL }
   );

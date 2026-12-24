@@ -57,7 +57,14 @@ export function ThemeToggle() {
   }
 
   if (!mounted) {
-    return <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary transition-all relative w-10 h-10 rounded-full" />
+    return (
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="Đổi giao diện Sáng / Tối"
+        className="text-muted-foreground hover:text-primary transition-all relative rounded-full"
+      />
+    )
   }
 
   return (
@@ -65,6 +72,7 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={handleToggle}
+      aria-label="Đổi giao diện Sáng / Tối"
       className="text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all duration-300 relative rounded-full overflow-hidden active:scale-90 group"
       title="Đổi giao diện Sáng / Tối"
     >
