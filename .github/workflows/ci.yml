@@ -39,7 +39,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # Node 22+: vitest 5 reporter dùng Map.groupBy (chỉ có từ Node 21+)
+          node-version: 22
           cache: pnpm
 
       - name: Install dependencies
