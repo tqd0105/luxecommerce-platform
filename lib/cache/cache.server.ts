@@ -66,6 +66,14 @@ export async function withCacheWithMeta<T>(
   const ttl = options.ttlSeconds ?? DEFAULT_TTL_SECONDS;
   const primaryTag = options.tags[0];
 
+  // Trong lúc `next build` prerender static, bỏ qua Redis: fetch nội bộ của
+  // Upstash REST bị Next.js coi là "no-store fetch" -> DynamicServerError.
+  // Fetcher (Supabase) vẫn chạy bình thường; runtime mới dùng cache.
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    const data = await fetcher();
+    return { data, meta: { hit: false, latencyMs: Date.now() - start, driver: "none" } };
+  }
+
   const redis = getRedisClient();
 
   if (redis && primaryTag) {
