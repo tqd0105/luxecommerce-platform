@@ -1,20 +1,13 @@
-import { getAllCategories } from "@/lib/services/category.service";
-import { supabase } from "@/lib/supabase/client";
+import { getCachedCategoriesSection } from "@/lib/cache/storefront-catalog.server";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Sparkles, Layers, ArrowUpRight } from "lucide-react";
 
 export async function CategoriesSection() {
-  const { data: categories } = await getAllCategories();
+  // Cache-Aside: categories + ảnh sản phẩm đại diện trong 1 entry Redis
+  const { categories = [], products = [] } = await getCachedCategoriesSection();
 
-  if (!categories || categories.length === 0) return null;
-
-  // Tải danh sách ảnh sản phẩm mới nhất để làm ảnh đại diện động cho từng danh mục
-  const { data: products } = await supabase
-    .from("products")
-    .select("id, name, image_url, category_id")
-    .not("image_url", "is", null)
-    .order("created_at", { ascending: false });
+  if (categories.length === 0) return null;
 
   return (
     <section className="py-20 bg-background relative overflow-hidden border-b border-border/40">

@@ -1,9 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
 
-export const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
-);
+// Fallback placeholder chỉ để Next.js build (page-data collection) không crash
+// khi env chưa được truyền vào Docker build. Deploy thật phải build kèm env thật.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co";
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "placeholder-publishable-key";
+
+export const supabase = createClient(supabaseUrl, supabaseKey);
 
 // Helper to check if the current Supabase session is still valid (not expired)
 export const isSessionValid = async (): Promise<boolean> => {

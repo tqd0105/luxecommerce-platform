@@ -1,5 +1,8 @@
-import { getProduct, getDistinctBrands } from "@/lib/services/product.service";
-import { getAllCategories } from "@/lib/services/category.service";
+import {
+  getCachedProducts,
+  getCachedCategories,
+  getCachedDistinctBrands,
+} from "@/lib/cache/storefront-catalog.server";
 import { ProductCard } from "@/components/storefront/product-card";
 import { ProductsFilter } from "@/components/storefront/products-filter";
 import { ProductsSort } from "@/components/storefront/products-sort";
@@ -34,28 +37,26 @@ export default async function ProductsPage({
   const sort = typeof resolvedSearchParams.sort === "string" ? resolvedSearchParams.sort : undefined;
   const searchQuery = typeof resolvedSearchParams.search === "string" ? resolvedSearchParams.search : undefined;
 
-  // Fetch Filters Options
+  // Fetch Filters Options + Products (Redis Cache-Aside)
   const [{ data: categoriesData }, { data: brandsData }] = await Promise.all([
-    getAllCategories(),
-    getDistinctBrands(),
+    getCachedCategories(),
+    getCachedDistinctBrands(),
   ]);
 
   const categories = categoriesData || [];
   const availableBrands = brandsData || [];
 
   // Fetch Products
-  const { data: products, totalPages, total } = await getProduct(
-    searchQuery,
+  const { data: products, totalPages, total } = await getCachedProducts({
+    search: searchQuery,
     page,
-    12, // pageSize
-    {
-      category_ids: categoryIds,
-      brands: brands,
-      minPrice,
-      maxPrice,
-      sort,
-    }
-  );
+    pageSize: 12,
+    category_ids: categoryIds,
+    brands: brands,
+    minPrice,
+    maxPrice,
+    sort,
+  });
 
   return (
     <main className="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

@@ -297,6 +297,20 @@ export function ChatWidget() {
 
       const data = await res.json();
 
+      // Hiển thị lỗi rate-limit / server trả về thay vì fallback chung
+      if (!res.ok || data.error) {
+        const rateLimitMessage: ChatMessage = {
+          id: `error-${Date.now()}`,
+          role: "assistant",
+          content:
+            data.error ||
+            "Dạ xin lỗi anh/chị, đường truyền kết nối tới AI đang gián đoạn một chút. Anh/chị có thể tải lại trang hoặc nhắn lại để em tư vấn nhé!",
+          timestamp: getChatTimestamp(),
+        };
+        setMessages((prev) => [...prev, rateLimitMessage]);
+        return;
+      }
+
       const assistantMessage: ChatMessage = {
         id: `assistant-${Date.now()}`,
         role: "assistant",

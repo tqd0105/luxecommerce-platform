@@ -1,4 +1,5 @@
 import { supabase } from "../supabase/client";
+import { triggerCacheInvalidation } from "@/lib/cache/invalidate-client";
 
 export async function getCategories(search?: string, page: number = 1, pageSize: number = 10) {
   let query = supabase
@@ -41,25 +42,31 @@ export async function getAllCategories() {
 }
 
 export async function createCategory(payload: { name: string }) {
-  return supabase
+  const result = await supabase
     .from("categories")
     .insert([payload])
     .select()
     .single();
+  if (!result.error) void triggerCacheInvalidation(["categories", "products"]);
+  return result;
 }
 
 export async function updateCategory(id: string, payload: { name: string }) {
-  return supabase
+  const result = await supabase
     .from("categories")
     .update({
       ...payload,
     })
     .eq("id", id);
+  if (!result.error) void triggerCacheInvalidation(["categories", "products"]);
+  return result;
 }
 
 export async function deleteCategory(id: string) {
-  return supabase
+  const result = await supabase
     .from("categories")
     .delete()
     .eq("id", id);
+  if (!result.error) void triggerCacheInvalidation(["categories", "products"]);
+  return result;
 }

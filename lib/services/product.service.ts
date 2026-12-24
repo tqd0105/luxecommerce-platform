@@ -1,4 +1,5 @@
 import { supabase } from "../supabase/client";
+import { triggerCacheInvalidation } from "@/lib/cache/invalidate-client";
 
 export async function getProduct(
   search?: string,
@@ -178,11 +179,13 @@ export async function createProduct(payload: {
   description_html?: string | null;
   brand?: string | null;
 }) {
-    return supabase
+    const result = await supabase
         .from("products")
         .insert([payload])
         .select()
         .single();
+    if (!result.error) void triggerCacheInvalidation(["products"]);
+    return result;
 }
 
 export async function updateProduct(
@@ -198,19 +201,23 @@ export async function updateProduct(
     brand?: string | null;
   }
 ) {
-  return supabase
+  const result = await supabase
     .from("products")
     .update(payload)
     .eq("id", id);
+  if (!result.error) void triggerCacheInvalidation(["products"]);
+  return result;
 }
 
 export async function deleteProduct(
   id: string
 ) {
-  return supabase
+  const result = await supabase
     .from("products")
     .delete()
     .eq("id", id);
+  if (!result.error) void triggerCacheInvalidation(["products"]);
+  return result;
 }
 
 export async function addProductImages(productId: string, imageUrls: string[]) {
@@ -220,11 +227,15 @@ export async function addProductImages(productId: string, imageUrls: string[]) {
     image_url: url,
     display_order: i + 1,
   }));
-  return supabase.from("product_images").insert(payload);
+  const result = await supabase.from("product_images").insert(payload);
+  if (!result.error) void triggerCacheInvalidation(["products"]);
+  return result;
 }
 
 export async function deleteProductImage(imageId: string) {
-  return supabase.from("product_images").delete().eq("id", imageId);
+  const result = await supabase.from("product_images").delete().eq("id", imageId);
+  if (!result.error) void triggerCacheInvalidation(["products"]);
+  return result;
 }
 
 export async function syncProductVariants(productId: string, variants: { id?: string, name: string, sku: string, price_modifier: number, stock_quantity: number }[]) {
@@ -268,6 +279,7 @@ export async function syncProductVariants(productId: string, variants: { id?: st
       if (error) return { data: null, error };
     }
   }
+  void triggerCacheInvalidation(["products"]);
   return { data: null, error: null };
 }
 
@@ -310,5 +322,6 @@ export async function syncProductSpecs(productId: string, specs: { id?: string, 
       if (error) return { data: null, error };
     }
   }
+  void triggerCacheInvalidation(["products"]);
   return { data: null, error: null };
 }

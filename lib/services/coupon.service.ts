@@ -1,4 +1,5 @@
 import { supabase } from "../supabase/client";
+import { triggerCacheInvalidation } from "@/lib/cache/invalidate-client";
 
 export interface Coupon {
   id: string;
@@ -53,6 +54,7 @@ export async function createCoupon(payload: Partial<Coupon>) {
     .select()
     .single();
 
+  if (!error) void triggerCacheInvalidation(["coupons"]);
   return { data: data as Coupon | null, error };
 }
 
@@ -64,6 +66,7 @@ export async function updateCoupon(id: string, payload: Partial<Coupon>) {
     .select()
     .single();
 
+  if (!error) void triggerCacheInvalidation(["coupons"]);
   return { data: data as Coupon | null, error };
 }
 
@@ -73,6 +76,7 @@ export async function deleteCoupon(id: string) {
     .delete()
     .eq("id", id);
 
+  if (!error) void triggerCacheInvalidation(["coupons"]);
   return { error };
 }
 
@@ -91,6 +95,7 @@ export async function setFeaturedCoupon(id: string) {
     .select()
     .single();
 
+  if (!error) void triggerCacheInvalidation(["coupons"]);
   return { data: data as Coupon | null, error };
 }
 
