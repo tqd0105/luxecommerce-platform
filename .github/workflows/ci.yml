@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
-    branches: [main]
+    branches: [main, dev]
 
 jobs:
   verify:
@@ -34,13 +34,13 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 10
+        # Không chỉ định version — action tự đọc "packageManager" trong package.json (pnpm@10.17.0)
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # Node 22+: vitest 5 reporter dùng Map.groupBy (chỉ có từ Node 21+)
+          node-version: 22
           cache: pnpm
 
       - name: Install dependencies
