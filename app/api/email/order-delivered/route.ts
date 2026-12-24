@@ -1,9 +1,27 @@
 import { NextResponse } from "next/server";
-import { sendEmail } from "@/lib/email/nodemailer";
-import { generateOrderDeliveredHtml, generateOrderDeliveredText, OrderDeliveredData } from "@/lib/email/templates";
+import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit.server";
+import { enqueueEmailJob } from "@/lib/queue/email.queue";
+import type { OrderDeliveredData } from "@/lib/email/templates";
 
 export async function POST(req: Request) {
   try {
+    // Rate limit: 10 req / 60s / IP
+    const ip = getClientIp(req);
+    const rl = await checkRateLimit(`email:order-delivered:${ip}`, 10, 60);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { success: false, error: "Too many requests. Vui lòng thử lại sau.", retryAfter: rl.retryAfterSeconds },
+        {
+          status: 429,
+          headers: {
+            "X-RateLimit-Limit": String(rl.limit),
+            "X-RateLimit-Remaining": String(rl.remaining),
+            "Retry-After": String(rl.retryAfterSeconds),
+          },
+        }
+      );
+    }
+
     const body = await req.json();
     const { to, ...orderData }: { to: string } & OrderDeliveredData = body;
 
@@ -14,24 +32,17 @@ export async function POST(req: Request) {
       );
     }
 
-    const html = generateOrderDeliveredHtml(orderData);
-    const text = generateOrderDeliveredText(orderData);
-    const shortId = orderData.orderId.split("-")[0].toUpperCase();
-    const subject = `Đơn hàng #${shortId} đã được giao thành công - LuxeCommerce`;
-
-    const result = await sendEmail({
+    // Dual-Mode: BullMQ (Docker) hoặc next/server after() (Serverless) -> trả 202 ngay
+    const result = await enqueueEmailJob({
+      type: "order-delivered",
       to,
-      subject,
-      html,
-      text,
+      order: orderData,
     });
 
-    if (!result.success) {
-      const errStr = typeof result.error === "string" ? result.error : JSON.stringify(result.error) || "Email sending failed";
-      return NextResponse.json({ success: false, error: errStr, warning: "Email delivery skipped" }, { status: 200 });
-    }
-
-    return NextResponse.json({ success: true, messageId: result.messageId });
+    return NextResponse.json(
+      { success: true, queued: true, mode: result.mode, jobId: result.jobId },
+      { status: 202 }
+    );
   } catch (error: any) {
     console.error("❌ [API order-delivered] Error:", error);
     return NextResponse.json(

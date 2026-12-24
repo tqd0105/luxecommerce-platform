@@ -1,34 +1,26 @@
-import { getAllCategories } from "@/lib/services/category.service";
-import { supabase } from "@/lib/supabase/client";
+import { getCachedCategoriesSection } from "@/lib/cache/storefront-catalog.server";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Sparkles, Layers, ArrowUpRight } from "lucide-react";
 
 export async function CategoriesSection() {
-  const { data: categories } = await getAllCategories();
+  // Cache-Aside: categories + ảnh sản phẩm đại diện trong 1 entry Redis
+  const { categories = [], products = [] } = await getCachedCategoriesSection();
 
-  if (!categories || categories.length === 0) return null;
+  if (categories.length === 0) return null;
 
-  const topCategories = categories.slice(0, 6);
-
-  // Truy vấn song song tối đa 2 ảnh đại diện + tổng số sản phẩm chính xác cho 6 danh mục hiển thị
-  const categoryDetails = await Promise.all(
-    topCategories.map(async (category) => {
-      const { data: catProducts, count } = await supabase
-        .from("products")
-        .select("id, name, image_url", { count: "exact" })
-        .eq("category_id", category.id)
-        .not("image_url", "is", null)
-        .order("created_at", { ascending: false })
-        .limit(2);
-
-      return {
-        category,
-        catProducts: catProducts || [],
-        productCount: count || 0,
-      };
-    })
-  );
+  // Dữ liệu đã được cache sẵn (categories + toàn bộ products có ảnh, mới nhất trước)
+  // -> suy ra categoryDetails cho JSX mà không cần thêm query nào (tránh N+1 của remote).
+  const categoryDetails = categories.slice(0, 6).map((category) => {
+    const catProducts = products
+      .filter((p) => p.category_id === category.id)
+      .slice(0, 2);
+    return {
+      category,
+      catProducts,
+      productCount: products.filter((p) => p.category_id === category.id).length,
+    };
+  });
 
   return (
     <section className="py-20 bg-background relative overflow-hidden border-b border-border/40">

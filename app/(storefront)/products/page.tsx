@@ -1,29 +1,13 @@
-import { unstable_cache } from "next/cache";
-import { getProduct, getDistinctBrands } from "@/lib/services/product.service";
-import { getAllCategories } from "@/lib/services/category.service";
+import {
+  getCachedProducts,
+  getCachedCategories,
+  getCachedDistinctBrands,
+} from "@/lib/cache/storefront-catalog.server";
 import { ProductCard } from "@/components/storefront/product-card";
 import { ProductsFilter } from "@/components/storefront/products-filter";
 import { ProductsSort } from "@/components/storefront/products-sort";
 import { ProductsPagination } from "@/components/storefront/products-pagination";
 import { IconSearch } from "@tabler/icons-react";
-
-const getCachedCategories = unstable_cache(
-  async () => getAllCategories(),
-  ["storefront-all-categories"],
-  { revalidate: 60 }
-);
-
-const getCachedBrands = unstable_cache(
-  async () => getDistinctBrands(),
-  ["storefront-distinct-brands"],
-  { revalidate: 60 }
-);
-
-const getCachedDefaultProducts = unstable_cache(
-  async () => getProduct(undefined, 1, 12, { slim: true }),
-  ["storefront-products-default-page-1"],
-  { revalidate: 30 }
-);
 
 export const metadata = {
   title: "Products | LuxeCommerce",
@@ -53,38 +37,25 @@ export default async function ProductsPage({
   const sort = typeof resolvedSearchParams.sort === "string" ? resolvedSearchParams.sort : undefined;
   const searchQuery = typeof resolvedSearchParams.search === "string" ? resolvedSearchParams.search : undefined;
 
-  const isDefaultUnfilteredPage =
-    page === 1 &&
-    !searchQuery &&
-    categoryIds.length === 0 &&
-    brands.length === 0 &&
-    minPrice === undefined &&
-    maxPrice === undefined &&
-    (!sort || sort === "default");
-
-  // Truy vấn song song Filters + Danh sách sản phẩm (chỉ lấy các cột cần thiết cho ProductCard)
+  // Fetch Filters Options + Products song song (Redis Cache-Aside, slim columns)
   const [
     { data: categoriesData },
     { data: brandsData },
     { data: products, totalPages, total },
   ] = await Promise.all([
     getCachedCategories(),
-    getCachedBrands(),
-    isDefaultUnfilteredPage
-      ? getCachedDefaultProducts()
-      : getProduct(
-          searchQuery,
-          page,
-          12, // pageSize
-          {
-            category_ids: categoryIds,
-            brands: brands,
-            minPrice,
-            maxPrice,
-            sort,
-            slim: true,
-          }
-        ),
+    getCachedDistinctBrands(),
+    getCachedProducts({
+      search: searchQuery,
+      page,
+      pageSize: 12,
+      category_ids: categoryIds,
+      brands: brands,
+      minPrice,
+      maxPrice,
+      sort,
+      slim: true,
+    }),
   ]);
 
   const categories = categoriesData || [];

@@ -1,0 +1,81 @@
+# ============================================================
+# LuxeCommerce Docker Compose — Web + BullMQ Worker + Redis 7
+# Yêu cầu: file .env.local chứa NEXT_PUBLIC_SUPABASE_URL,
+# NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SERVICE_ROLE_KEY,
+# GMAIL_USER, GMAIL_APP_PASSWORD (tuỳ chọn).
+# ============================================================
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        DOCKER_BUILD: "true"
+        # NEXT_PUBLIC_* được bake vào client bundle lúc build.
+        # Compose chỉ đọc `.env` để nội suy biến — nếu bạn dùng `.env.local`,
+        # build bằng: docker compose --env-file .env.local build
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}
+        SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      REDIS_URL: redis://redis:6379
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    env_file:
+      - path: .env.local
+        required: false
+      - path: .env
+        required: false
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        DOCKER_BUILD: "true"
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}
+        SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+    restart: unless-stopped
+    # Chạy tsx trực tiếp — tránh pnpm shim trong image bị corepack resolve sai version
+    command: ["./node_modules/.bin/tsx", "scripts/worker.ts"]
+    environment:
+      REDIS_URL: redis://redis:6379
+    env_file:
+      - path: .env.local
+        required: false
+      - path: .env
+        required: false
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  redis-data:

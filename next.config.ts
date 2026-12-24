@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Chỉ bật standalone output khi build Docker (DOCKER_BUILD=true) — không ảnh hưởng Vercel
+  output: process.env.DOCKER_BUILD === "true" ? "standalone" : undefined,
   images: {
     formats: ["image/webp"],
     qualities: [75, 80, 85],

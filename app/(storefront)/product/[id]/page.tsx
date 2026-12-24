@@ -1,5 +1,8 @@
 import { notFound } from "next/navigation";
-import { getProductById, getRelatedProducts } from "@/lib/services/product.service";
+import {
+  getCachedProductById,
+  getCachedRelatedProducts,
+} from "@/lib/cache/storefront-catalog.server";
 import { ProductGallery } from "@/components/storefront/product-gallery";
 import { ProductTabs } from "@/components/storefront/product-tabs";
 import { ProductCard } from "@/components/storefront/product-card";
@@ -14,14 +17,14 @@ export default async function ProductDetailsPage({
   const resolvedParams = await params;
   const productId = resolvedParams.id;
 
-  const { data: product, error } = await getProductById(productId);
+  const { data: product, error } = await getCachedProductById(productId);
 
   if (error || !product) {
     return notFound();
   }
 
   // Related products
-  const { data: relatedProducts } = await getRelatedProducts(product.category_id, product.id, 4);
+  const { data: relatedProducts } = await getCachedRelatedProducts(product.category_id, product.id, 4);
 
   // Format images
   const extraImages = product.product_images?.length 

@@ -1,10 +1,10 @@
 import { Zap } from "lucide-react";
 import { ProductCard } from "./product-card";
 import { CountdownTimer } from "./countdown-timer";
-import { getFlashSaleProducts } from "@/lib/services/product.service";
+import { getCachedFlashSaleProducts } from "@/lib/cache/storefront-catalog.server";
 
 export async function FlashSale() {
-  const { data: flashSaleProducts } = await getFlashSaleProducts(4);
+  const { data: flashSaleProducts } = await getCachedFlashSaleProducts(4);
 
   if (!flashSaleProducts || flashSaleProducts.length === 0) {
     return null; // Don't render Flash Sale section if there are no discounted products

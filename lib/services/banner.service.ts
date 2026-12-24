@@ -1,4 +1,5 @@
 import { supabase } from "../supabase/client";
+import { triggerCacheInvalidation } from "@/lib/cache/invalidate-client";
 
 export interface PromoBanner {
   id: string;
@@ -65,6 +66,7 @@ export async function createPromoBanner(bannerData: Omit<PromoBanner, "id" | "cr
     return { data: null, error };
   }
 
+  void triggerCacheInvalidation(["banners"]);
   return { data, error: null };
 }
 
@@ -81,6 +83,7 @@ export async function updatePromoBanner(id: string, bannerData: Partial<PromoBan
     return { data: null, error };
   }
 
+  void triggerCacheInvalidation(["banners"]);
   return { data, error: null };
 }
 
@@ -95,6 +98,7 @@ export async function deletePromoBanner(id: string) {
     return { error };
   }
 
+  void triggerCacheInvalidation(["banners"]);
   return { error: null };
 }
 
@@ -102,5 +106,6 @@ export async function updatePromoBannerOrders(items: { id: string; order_index: 
   for (const item of items) {
     await supabase.from("promo_banners").update({ order_index: item.order_index }).eq("id", item.id);
   }
+  void triggerCacheInvalidation(["banners"]);
   return { error: null };
 }

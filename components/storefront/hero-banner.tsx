@@ -1,4 +1,5 @@
-import { getPromoBanners, PromoBanner } from "@/lib/services/banner.service";
+import { PromoBanner } from "@/lib/services/banner.service";
+import { getCachedPromoBanners } from "@/lib/cache/storefront-catalog.server";
 import { HeroBannerClient } from "@/components/storefront/hero-banner-client";
 
 const FALLBACK_BANNERS: PromoBanner[] = [
@@ -15,8 +16,8 @@ const FALLBACK_BANNERS: PromoBanner[] = [
 ];
 
 export async function HeroBanner() {
-  // Tải dữ liệu trực tiếp trên máy chủ Next.js (Server-Side Fetching)
-  const bannerRes = await getPromoBanners().catch(() => ({ data: null }));
+  // Tải dữ liệu trực tiếp trên máy chủ Next.js (Server-Side Fetching) + Redis Cache-Aside
+  const bannerRes = await getCachedPromoBanners().catch(() => ({ data: null }));
 
   const banners = bannerRes && bannerRes.data && bannerRes.data.length > 0
     ? bannerRes.data

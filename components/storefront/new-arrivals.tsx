@@ -1,10 +1,10 @@
-import { getProduct } from "@/lib/services/product.service";
+import { getCachedNewArrivals } from "@/lib/cache/storefront-catalog.server";
 import { ProductCard } from "@/components/storefront/product-card";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 export async function NewArrivals() {
-  const { data: products } = await getProduct(undefined, 1, 8);
+  const { data: products } = await getCachedNewArrivals(8);
 
   if (!products || products.length === 0) return null;
 

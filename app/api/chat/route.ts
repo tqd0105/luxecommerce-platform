@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit.server";
 import {
   geminiClient,
   DEFAULT_GEMINI_MODEL,
@@ -39,6 +40,26 @@ function extractSearchKeyword(text: string): string {
 
 export async function POST(req: Request) {
   try {
+    // Rate limit: 15 req / 60s / IP
+    const ip = getClientIp(req);
+    const rl = await checkRateLimit(`chat:${ip}`, 15, 60);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        {
+          error: "Bạn đã gửi quá nhiều tin nhắn. Vui lòng thử lại sau ít phút.",
+          retryAfter: rl.retryAfterSeconds,
+        },
+        {
+          status: 429,
+          headers: {
+            "X-RateLimit-Limit": String(rl.limit),
+            "X-RateLimit-Remaining": String(rl.remaining),
+            "Retry-After": String(rl.retryAfterSeconds),
+          },
+        }
+      );
+    }
+
     const body: ChatRequestBody = await req.json();
     const { messages } = body;
 

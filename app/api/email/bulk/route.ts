@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { sendBulkEmail } from "@/lib/email/nodemailer";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { generateEmailHtml, EmailType } from "@/lib/utils/email-templates";
+import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit.server";
+import { enqueueEmailJob } from "@/lib/queue/email.queue";
+import type { EmailType } from "@/lib/utils/email-templates";
 
 interface BulkEmailRequest {
   mode: "all" | "selected";
@@ -80,6 +81,23 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    // Rate limit: 5 req / 60s / IP
+    const ip = getClientIp(req);
+    const rl = await checkRateLimit(`email:bulk:${ip}`, 5, 60);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { success: false, error: "Too many requests. Vui lòng thử lại sau.", retryAfter: rl.retryAfterSeconds },
+        {
+          status: 429,
+          headers: {
+            "X-RateLimit-Limit": String(rl.limit),
+            "X-RateLimit-Remaining": String(rl.remaining),
+            "Retry-After": String(rl.retryAfterSeconds),
+          },
+        }
+      );
+    }
+
     const body: BulkEmailRequest = await req.json();
     const subject = body.subject?.trim();
     const message = body.message?.trim();
@@ -117,47 +135,28 @@ export async function POST(req: Request) {
       );
     }
 
-    const emailType = body.emailType || "standard";
-    const html = generateEmailHtml(emailType, subject, message, body.link?.trim() || undefined);
-    const text = [subject, "", message, body.link?.trim() ? `Link: ${body.link.trim()}` : null]
-      .filter(Boolean)
-      .join("\n");
-
-    const result = await sendBulkEmail({
+    // Dual-Mode: BullMQ (Docker) hoặc next/server after() (Serverless) -> trả 202 ngay.
+    // Việc gửi email + ghi email_send_logs/email_send_log_results do worker xử lý.
+    const result = await enqueueEmailJob({
+      type: "bulk-campaign",
+      mode: body.mode,
       subject,
-      html,
-      text,
-      recipients
+      message,
+      link: body.link?.trim() || undefined,
+      emailType: body.emailType,
+      recipients,
     });
-    const resultRows = result.results ?? [];
 
-    const { data: logData, error: logError } = await supabaseAdmin
-      .from("email_send_logs")
-      .insert({
-        mode: body.mode,
-        subject,
-        message,
-        link: body.link?.trim() || null,
-        recipients_total: recipients.length,
-        success_count: result.successCount,
-        failure_count: result.failureCount,
-        email_type: emailType
-      })
-      .select("id")
-      .single();
-
-    if (!logError && logData?.id && resultRows.length > 0) {
-      await supabaseAdmin.from("email_send_log_results").insert(
-        resultRows.map((recipientResult) => ({
-          log_id: logData.id,
-          to_email: recipientResult.to,
-          success: recipientResult.success,
-          error: recipientResult.error || null
-        }))
-      );
-    }
-
-    return NextResponse.json(result);
+    return NextResponse.json(
+      {
+        success: true,
+        queued: true,
+        mode: result.mode,
+        jobId: result.jobId,
+        recipientsTotal: recipients.length,
+      },
+      { status: 202 }
+    );
   } catch (error: any) {
     console.error("❌ [API bulk-email] Error:", error);
     return NextResponse.json(
